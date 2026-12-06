@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nigeria Energy Map 2026</title>
+<style>
+:root{
+  color-scheme: light;
+  --surface-1:#ffffff;
+  --page:#f9f9f9;
+  --panel:#ffffff;
+  --text-1:#191919;
+  --text-2:#666666;
+  --grid:#e7e7e7;
+  --baseline:#c2c2c2;
+  --border:rgba(11,11,11,0.10);
+  --s1:#257de0; /* blue */
+  --s2:#f47230; /* orange */
+  --s3:#00b894; /* aqua */
+  --s4:#f2a600; /* yellow */
+  --s5:#ee7fac; /* magenta */
+  --s6:#008a17; /* green */
+  --s7:#6a4ce2; /* violet */
+  --s8:#ec4647; /* red */
+  --good:#0aac23;
+  --warn:#fbb315;
+  --crit:#dc3c3d;
+  --land:#eef2f5;
+  --land-delta:#e3ebe6;
+  --sea:#f3f7fb;
+  --accent:#0f4a96;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --surface-1:#191919;
+  --page:#0b0b0b;
+  --panel:#1f1f1f;
+  --text-1:#efefef;
+  --text-2:#9c9c9c;
+  --grid:#303030;
+  --baseline:#474747;
+  --border:rgba(255,255,255,0.10);
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;
+  --good:#0aac23;--warn:#fbb315;--crit:#dc3c3d;
+  --land:#242a2f;--land-delta:#2b332d;--sea:#141a20;--accent:#84b9f3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--page);
+  color:var(--text-1);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.55;
+  font-size:15px;
+}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header.masthead{
+  border-bottom:1px solid var(--border);
+  background:
+    radial-gradient(900px 300px at 15% -40%, rgba(37,125,224,0.10), transparent 60%),
+    radial-gradient(700px 260px at 90% -30%, rgba(0,184,148,0.10), transparent 60%);
+}
+.masthead .wrap{padding-top:34px;padding-bottom:26px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-2);font-weight:650}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:10px 0 8px;font-weight:760;letter-spacing:-.02em}
+.sub{color:var(--text-2);max-width:720px;font-size:16px}
+.asof{margin-top:14px;font-size:12.5px;color:var(--text-2)}
+.asof b{color:var(--text-1);font-weight:650}
+nav.tabs{position:sticky;top:0;z-index:40;background:var(--surface-1);border-bottom:1px solid var(--border);backdrop-filter:saturate(1.2) blur(6px)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.tabs button{
+  border:0;background:transparent;color:var(--text-2);font:inherit;font-weight:600;
+  padding:8px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;font-size:14px;
+}
+nav.tabs button:hover{color:var(--text-1);background:var(--page)}
+nav.tabs button[aria-selected="true"]{color:#fff;background:var(--accent)}
+:root[data-theme="dark"] nav.tabs button[aria-selected="true"]{color:#0b0b0b}
+.theme-toggle{margin-left:auto;border:1px solid var(--border);background:var(--surface-1);color:var(--text-2);border-radius:9px;padding:7px 11px;cursor:pointer;font:inherit;font-size:13px}
+section.panel{display:none;padding:30px 0 56px}
+section.panel.active{display:block}
+h2{font-size:24px;margin:0 0 4px;font-weight:720;letter-spacing:-.01em}
+.lede{color:var(--text-2);max-width:760px;margin:0 0 22px}
+h3{font-size:17px;margin:26px 0 8px;font-weight:680}
+p{margin:0 0 13px}
+/* stat tiles */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:22px 0}
+.tile{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px 17px}
+.tile .v{font-size:30px;font-weight:740;letter-spacing:-.02em;line-height:1}
+.tile .u{font-size:12px;color:var(--text-2);font-weight:600;margin-left:3px}
+.tile .l{font-size:12.5px;color:var(--text-2);margin-top:8px}
+.tile .d{font-size:11.5px;margin-top:6px;font-weight:600}
+.up{color:var(--good)} .flat{color:var(--text-2)}
+/* map */
+.maplayout{display:grid;grid-template-columns:1.6fr .9fr;gap:18px;align-items:start}
+@media(max-width:860px){.maplayout{grid-template-columns:1fr}}
+.mapcard{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:12px;position:relative;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 2px 10px}
+.legend button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-1);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;font-weight:600}
+.legend button[aria-pressed="false"]{opacity:.38}
+.legend .dot{width:10px;height:10px;border-radius:50%}
+.legend .dot.sq{border-radius:3px}
+.legend .dot.tri{width:0;height:0;border-radius:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid}
+svg.map{width:100%;height:auto;display:block;border-radius:10px;background:var(--sea)}
+.asset-pt{cursor:pointer}
+.asset-pt:hover{filter:brightness(1.08)}
+.asset-pt.sel{stroke:var(--text-1);stroke-width:2px}
+.mlabel{font-size:10.5px;fill:var(--text-2);font-weight:600;pointer-events:none}
+.infocard{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:18px;position:sticky;top:64px}
+.infocard h4{margin:0 0 2px;font-size:18px;font-weight:720}
+.infocard .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;margin:2px 4px 8px 0;color:#fff}
+:root[data-theme="dark"] .infocard .tag{color:#0b0b0b}
+.infocard dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0;font-size:13.5px}
+.infocard dt{color:var(--text-2);font-weight:600}
+.infocard dd{margin:0;font-weight:600}
+.infocard .note{margin-top:12px;font-size:13px;color:var(--text-2);line-height:1.5}
+.hint{color:var(--text-2);font-size:13px}
+/* table */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center}
+.toolbar input[type=search]{flex:1;min-width:200px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-1);border-radius:10px;padding:9px 12px;font:inherit}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--border);background:var(--surface-1);color:var(--text-2);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent}
+:root[data-theme="dark"] .chip[aria-pressed="true"]{color:#0b0b0b}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{color:var(--text-2);font-weight:650;cursor:pointer;user-select:none;white-space:nowrap;font-size:12.5px;letter-spacing:.02em}
+th:hover{color:var(--text-1)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--page)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.b-op{background:rgba(10,172,35,.14);color:var(--good)}
+.b-idle{background:rgba(220,60,61,.14);color:var(--crit)}
+.b-part{background:rgba(251,179,21,.18);color:#8a6400}
+:root[data-theme="dark"] .b-part{color:var(--warn)}
+.b-new{background:rgba(37,125,224,.14);color:var(--accent)}
+.tablewrap{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.count{font-size:12.5px;color:var(--text-2);padding:10px 12px}
+/* operators / handover */
+.flowgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:18px 0}
+.flow{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px}
+.flow .from{font-size:13px;color:var(--text-2);font-weight:600}
+.flow .arrow{color:var(--s2);font-weight:800;margin:4px 0;font-size:13px}
+.flow .to{font-size:17px;font-weight:720}
+.flow .meta{font-size:12.5px;color:var(--text-2);margin-top:8px}
+.flow .yr{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:2px 7px;margin-bottom:8px}
+:root[data-theme="dark"] .flow .yr{color:#0b0b0b}
+/* chart */
+.chartcard{background:var(--surface-1);border:1px solid var(--border);border-radius:16px;padding:18px 18px 10px;margin:14px 0}
+.chartcard h3{margin:0 0 2px}
+.chartcard .csub{font-size:12.5px;color:var(--text-2);margin-bottom:10px}
+.clegend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text-2);margin-top:8px}
+.clegend span{display:inline-flex;align-items:center;gap:6px}
+.clegend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.src{font-size:11.5px;color:var(--text-2);margin-top:4px}
+/* timeline */
+.timeline{position:relative;margin:18px 0 0;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--grid)}
+.tl{position:relative;margin:0 0 18px}
+.tl:before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--s1);border:2px solid var(--surface-1)}
+.tl.ex:before{background:var(--s2)} .tl.gov:before{background:var(--s6)} .tl.reg:before{background:var(--s7)}
+.tl .when{font-size:12px;font-weight:700;color:var(--text-2)}
+.tl .what{font-weight:650}
+.tl .desc{font-size:13.5px;color:var(--text-2)}
+.analysis{max-width:780px}
+.analysis p{font-size:15.5px}
+.callout{border-left:3px solid var(--s1);background:var(--surface-1);border-radius:0 12px 12px 0;padding:12px 16px;margin:16px 0;font-size:14.5px}
+footer{border-top:1px solid var(--border);padding:24px 0 40px;color:var(--text-2);font-size:12.5px}
+.sources{columns:2;column-gap:28px;font-size:12px}
+@media(max-width:700px){.sources{columns:1}.maplayout{grid-template-columns:1fr}}
+.sources li{margin-bottom:5px;break-inside:avoid}
+.pill{display:inline-block;background:var(--page);border:1px solid var(--border);border-radius:999px;padding:2px 9px;font-size:11.5px;color:var(--text-2);font-weight:600;margin:0 4px 4px 0}
+</style>
+</head>
+<body data-palette="#257de0,#f47230,#00b894,#f2a600,#ee7fac,#008a17,#6a4ce2,#ec4647">
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Public Energy Intelligence &middot; Nigeria</div>
+    <h1>Nigeria Energy Map 2026</h1>
+    <p class="sub">Who owns what, where, and how Nigeria's oil and gas estate is changing. A mapped, searchable picture of operators, terminals, refineries and offshore fields after the largest ownership handover in the industry's history.</p>
+    <div class="asof">Snapshot as of <b>December 2026</b> &middot; figures reflect full-year 2025 and late-2025 reporting &middot; built from public regulator and company sources listed at the end.</div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <button data-tab="overview" aria-selected="true">Overview</button>
+    <button data-tab="map">Map</button>
+    <button data-tab="operators">The handover</button>
+    <button data-tab="assets">Asset database</button>
+    <button data-tab="numbers">Production &amp; refining</button>
+    <button data-tab="deals">Transactions</button>
+    <button data-tab="analysis">Analysis</button>
+    <button class="theme-toggle" id="themeBtn">Dark</button>
+  </div>
+</nav>
+
+<!-- OVERVIEW -->
+<section class="panel active" id="overview">
+  <div class="wrap">
+    <h2>The state of play</h2>
+    <p class="lede">Nigeria remains Africa's largest oil producer, but the names on the assets have changed. Between 2024 and 2025 four international majors sold their onshore and shallow-water businesses to Nigerian companies, while keeping their deepwater and gas positions. This is the map of what resulted.</p>
+    <div class="stats" id="statTiles"></div>
+    <div class="callout">
+      Four of the five largest onshore operators in 2023 no longer run those assets. Shell, ExxonMobil, Eni and Equinor have exited onshore Nigeria, handing control to Renaissance, Seplat, Oando and local consortia. The majors are now concentrated offshore and in gas.
+    </div>
+    <h3>How to read this map</h3>
+    <p>The <b>Map</b> plots export terminals, refineries, deepwater fields and gas assets on a schematic outline of Nigeria. The <b>Asset database</b> lets you search and filter every asset by type, operator and status. <b>The handover</b> traces each divestment from the international major to its new Nigerian owner. <b>Production &amp; refining</b> charts output against Nigeria's OPEC quota and ranks refining capacity against what actually runs.</p>
+    <p class="hint">Everything here is drawn from public reporting. Capacities are nameplate or storage figures unless stated, operational status changes frequently, and coordinates are approximate for a schematic view. Verify against primary filings before commercial use.</p>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="panel" id="map">
+  <div class="wrap">
+    <h2>Infrastructure map</h2>
+    <p class="lede">Toggle layers and tap any asset for its operator, capacity and status. Positions are approximate, placed for orientation rather than survey accuracy.</p>
+    <div class="legend" id="mapLegend"></div>
+    <div class="maplayout">
+      <div class="mapcard">
+        <svg class="map" id="svgmap" viewBox="0 0 900 740" role="img" aria-label="Schematic map of Nigeria energy infrastructure"></svg>
+      </div>
+      <div class="infocard" id="infocard">
+        <div class="hint">Select an asset on the map to see its details here.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPERATORS -->
+<section class="panel" id="operators">
+  <div class="wrap">
+    <h2>The great onshore handover</h2>
+    <p class="lede">Each card follows one divestment from the international oil company that left to the Nigerian operator that took over. Deal values and timing are as reported by the companies and the upstream regulator.</p>
+    <div class="flowgrid" id="flowGrid"></div>
+    <h3>Who still operates offshore</h3>
+    <p>The majors did not leave Nigeria. They narrowed to deepwater fields and gas, where production is physically separated from the Niger Delta pipelines that suffer theft and sabotage.</p>
+    <div class="flowgrid" id="stayGrid"></div>
+  </div>
+</section>
+
+<!-- ASSETS -->
+<section class="panel" id="assets">
+  <div class="wrap">
+    <h2>Asset database</h2>
+    <p class="lede">Every mapped asset in one searchable table. Click a column heading to sort. Filter by type, then search operators or names.</p>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search assets or operators...">
+      <div class="chipset" id="typeChips"></div>
+    </div>
+    <div class="tablewrap">
+      <table id="assetTable">
+        <thead><tr>
+          <th data-k="name">Asset</th>
+          <th data-k="typeLabel">Type</th>
+          <th data-k="operator">Operator (2026)</th>
+          <th data-k="former">Former owner</th>
+          <th data-k="capacity" class="num">Capacity</th>
+          <th data-k="statusRank">Status</th>
+          <th data-k="region">Region</th>
+        </tr></thead>
+        <tbody id="assetBody"></tbody>
+      </table>
+      <div class="count" id="rowCount"></div>
+    </div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section class="panel" id="numbers">
+  <div class="wrap">
+    <h2>Production and refining</h2>
+    <p class="lede">Two pressures define 2026. Upstream, Nigeria is finally producing close to its OPEC quota again. Downstream, one private refinery now dwarfs the entire state-owned system, most of which does not run.</p>
+
+    <div class="chartcard">
+      <h3>Crude oil output against the OPEC quota, 2025</h3>
+      <div class="csub">Crude only, excluding condensate. Selected months reported by NUPRC and OPEC. Quota set at 1.50 million bpd.</div>
+      <svg id="chartProd" viewBox="0 0 860 340" role="img" aria-label="Monthly crude oil output versus OPEC quota"></svg>
+      <div class="src">Source: NUPRC monthly production reports and OPEC Monthly Oil Market Report, 2025.</div>
+    </div>
+
+    <div class="chartcard">
+      <h3>Refining capacity, nameplate against reality</h3>
+      <div class="csub">Nameplate capacity in thousand barrels per day. Colour shows whether the plant was actually producing at scale in late 2025.</div>
+      <svg id="chartRef" viewBox="0 0 860 360" role="img" aria-label="Refining capacity by plant and operating status"></svg>
+      <div class="clegend">
+        <span><i style="background:var(--good)"></i>Operating at scale</span>
+        <span><i style="background:var(--crit)"></i>Idle or minimal</span>
+      </div>
+      <div class="src">Source: NMDPRA, NNPC and Industrial Info reporting, 2025. State plants were running well below standard per NNPC in November 2025.</div>
+    </div>
+
+    <div class="stats" id="numStats"></div>
+  </div>
+</section>
+
+<!-- DEALS -->
+<section class="panel" id="deals">
+  <div class="wrap">
+    <h2>Transaction timeline</h2>
+    <p class="lede">The reshaping of Nigerian oil ownership, the regulator decisions behind it, and the downstream shift, in sequence.</p>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</section>
+
+<!-- ANALYSIS -->
+<section class="panel" id="analysis">
+  <div class="wrap analysis">
+    <h2>What the map tells us</h2>
+
+    <h3>A two-track industry</h3>
+    <p>Nigeria now runs two oil industries that barely touch. One is onshore and shallow-water, in the Niger Delta, and it is almost entirely Nigerian-owned. The other is deepwater and gas, far offshore, and it is still run by the international majors. The 2024 and 2025 divestments drew that line cleanly. Shell, ExxonMobil, Eni and Equinor sold the first and kept the second.</p>
+    <p>The logic was risk. Onshore pipelines in the Delta have been hit for years by theft and sabotage, which is why Shell's Bonny Light exports have repeatedly gone on force majeure. Deepwater fields like Bonga, Egina and Agbami sit beyond the reach of that disruption, pumping to floating production vessels and loading directly to tankers. The majors chose the barrels they can defend.</p>
+
+    <h3>The rise of the Nigerian operator</h3>
+    <p>The companies that bought in, Renaissance, Seplat and Oando, are no longer small independents. Seplat alone picked up eleven blocks, dozens of fields, export terminals and gas plants from ExxonMobil. Renaissance absorbed the whole of Shell's onshore joint-venture position. Whether these operators can run mature, leak-prone assets more reliably than the majors did is the central question for Nigerian production over the next few years.</p>
+    <div class="callout">The commercial intelligence story here is ownership concentration. A handful of Nigerian firms now control the assets that generate most of the country's export crude. Their operational performance, financing and relationships with host communities become national variables, not company footnotes.</div>
+
+    <h3>The refining inversion</h3>
+    <p>For decades Nigeria exported crude and imported fuel because its four state refineries did not work. That did not change because the state refineries were fixed. It changed because a single private plant, the Dangote refinery at Lekki, came online at 650,000 barrels a day and began covering most domestic petrol demand. By late 2025 the state system was still described by its own operator as running well below standard, and Port Harcourt, Warri and Kaduna were under review for whether rehabilitation is even worth it.</p>
+    <p>So refining capacity on paper and refining capacity in practice tell opposite stories. The nameplate total looks diversified across five sites. The working total is close to one.</p>
+
+    <h3>The regulatory frame</h3>
+    <p>All of this sits on the Petroleum Industry Act of 2021, which split the old Department of Petroleum Resources into two regulators. The NUPRC governs upstream licences and approved every divestment on this map. The NMDPRA governs midstream and downstream, including the terminals and refineries. The Act also introduced a drill-or-drop rule that lets the regulator reclaim idle blocks, which is now feeding annual licensing rounds aimed at reversing the long decline in reserves and output.</p>
+
+    <h3>Why build this</h3>
+    <p>A map like this sits at the intersection of energy, corporate structure, regulation and commercial intelligence. It is the kind of asset that rewards someone who can read a divestment filing, place it on a map, and explain what it means for production and policy. That combination of legal literacy, data handling and sector knowledge is rarer than any single Python skill.</p>
+    <p class="hint">This is an independent research build. It is not investment advice and should be checked against primary filings before any commercial decision.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Sources.</b> Figures are compiled from public reporting and regulator data. Status and production change frequently; verify against primary filings.</p>
+    <ul class="sources">
+      <li>NUPRC, Crude Oil and Condensate Production 2025 and monthly reports (nuprc.gov.ng)</li>
+      <li>OPEC Monthly Oil Market Report, 2025</li>
+      <li>Shell plc Form 20-F FY2024 and FY2025 (SPDC sale to Renaissance, completed March 2025)</li>
+      <li>Seplat Energy and NUPRC statements on the ExxonMobil / Mobil Producing Nigeria acquisition (December 2024)</li>
+      <li>Reuters / US News on NUPRC divestment approvals (2024)</li>
+      <li>African Energy Chamber, African Business, Ecofin Agency on Eni / Oando and Equinor divestments</li>
+      <li>NMDPRA and Industrial Info Resources on refinery status (2025)</li>
+      <li>US EIA Country Analysis Brief, Nigeria (November 2025) for crude grades and terminals</li>
+      <li>Chambers, PwC and Morgan Lewis guides to the Petroleum Industry Act 2021</li>
+      <li>S&amp;P Global and Argus on terminal licensing and the 2024 bid round</li>
+    </ul>
+    <p style="margin-top:14px">Independent research project. Not affiliated with any operator or regulator. Compiled December 2026.</p>
+  </div>
+</footer>
+
+<script>
+/* ---------------- DATA ---------------- */
+const STATUS = {
+  op:{label:"Operating",cls:"b-op",rank:1},
+  part:{label:"Partial / ramping",cls:"b-part",rank:2},
+  idle:{label:"Idle / minimal",cls:"b-idle",rank:3},
+  active:{label:"Active",cls:"b-op",rank:1},
+  new:{label:"New / licensed",cls:"b-new",rank:2}
+};
+const TYPES = {
+  terminal:{label:"Export terminal",color:"var(--s1)",shape:"circle"},
+  refinery:{label:"Refinery",color:"var(--s2)",shape:"square"},
+  field:{label:"Offshore field (FPSO)",color:"var(--s3)",shape:"triangle"},
+  gas:{label:"Gas / LNG",color:"var(--s7)",shape:"circle"},
+  city:{label:"City (reference)",color:"var(--text-2)",shape:"ref"}
+};
+// lon,lat approximate; capacity in barrels (storage) for terminals, '000 bpd for refineries, bpd for fields
+const ASSETS = [
+  {name:"Bonny Terminal",type:"terminal",operator:"Renaissance Africa Energy",former:"Shell (SPDC)",lon:7.17,lat:4.45,capacity:"5.7m bbl storage",cap:5700,status:"active",region:"Rivers",note:"Loads Bonny Light. Part of the SPDC joint venture Shell sold to Renaissance, completed March 2025."},
+  {name:"Forcados Terminal",type:"terminal",operator:"Renaissance Africa Energy",former:"Shell (SPDC)",lon:5.35,lat:5.35,capacity:"~6.3m bbl storage",cap:6289,status:"active",region:"Delta",note:"Loads Forcados blend. Export of this grade has repeatedly gone on force majeure after pipeline attacks."},
+  {name:"Qua Iboe Terminal",type:"terminal",operator:"Seplat Energy",former:"ExxonMobil (Mobil Producing Nigeria)",lon:8.0,lat:4.28,capacity:"~4.5m bbl storage",cap:4500,status:"active",region:"Akwa Ibom",note:"Flagship light grade. Passed to Seplat with the Mobil Producing Nigeria assets in December 2024."},
+  {name:"Escravos Terminal",type:"terminal",operator:"Chevron",former:"Chevron (retained)",lon:5.2,lat:5.6,capacity:"~3.6m bbl storage",cap:3600,status:"active",region:"Delta",note:"Chevron kept its operated position. Also site of the Escravos gas-to-liquids plant."},
+  {name:"Brass Terminal",type:"terminal",operator:"Oando",former:"Eni (Agip / NAOC)",lon:6.24,lat:4.32,capacity:"~3.3m bbl storage",cap:3271,status:"active",region:"Bayelsa",note:"Came to Oando with the Nigerian Agip Oil Company onshore business in 2024."},
+  {name:"Odudu / Amenam Terminal",type:"terminal",operator:"TotalEnergies",former:"TotalEnergies (retained)",lon:8.1,lat:3.95,capacity:"Amenam blend",cap:900,status:"active",region:"Offshore",note:"TotalEnergies-operated shallow and offshore position retained through the divestment wave."},
+  {name:"Utapate Terminal",type:"terminal",operator:"NNPC E&P (NEPL)",former:"New build",lon:8.25,lat:4.1,capacity:"~2.2m bbl (planned)",cap:2200,status:"new",region:"Akwa Ibom",note:"Licensed to lift Utapate crude from OML 13. Part of a push to add terminal capacity and output."},
+
+  {name:"Dangote Refinery",type:"refinery",operator:"Dangote Industries",former:"Private (new, 2024)",lon:3.62,lat:6.45,capacity:"650 '000 bpd",cap:650,status:"op",region:"Lagos (Lekki)",note:"Largest single-train refinery in the world. By late 2025 supplying most of Nigeria's domestic petrol and exporting products."},
+  {name:"Port Harcourt Refinery",type:"refinery",operator:"NNPC (PHRC)",former:"State (NNPC)",lon:7.1,lat:4.86,capacity:"210 '000 bpd",cap:210,status:"idle",region:"Rivers (Eleme)",note:"Old and new plants combined. A 60,000 bpd segment briefly restarted then shut again; under viability review."},
+  {name:"Warri Refinery",type:"refinery",operator:"NNPC (WRPC)",former:"State (NNPC)",lon:5.75,lat:5.52,capacity:"125 '000 bpd",cap:125,status:"idle",region:"Delta",note:"Reopened December 2024, shut again January 2025 on safety issues. Comatose through 2025."},
+  {name:"Kaduna Refinery",type:"refinery",operator:"NNPC (KRPC)",former:"State (NNPC)",lon:7.43,lat:10.52,capacity:"110 '000 bpd",cap:110,status:"idle",region:"Kaduna",note:"Has not produced at commercial scale in over a decade. Rehabilitation contract approved, future under review."},
+  {name:"Aradel / Ogbele Refinery",type:"refinery",operator:"Aradel Holdings",former:"Private modular",lon:6.6,lat:5.2,capacity:"~11 '000 bpd",cap:11,status:"op",region:"Rivers",note:"One of several small modular refineries (with OPAC, Edo, Waltersmith, Duport) adding roughly 30,000 bpd combined."},
+
+  {name:"Bonga FPSO",type:"field",operator:"Shell (deepwater)",former:"Shell (retained)",lon:4.5,lat:3.6,capacity:"~225 '000 bpd",cap:225,status:"active",region:"OML 118 deepwater",note:"Shell's flagship deepwater field, retained through the onshore exit. Feeds a dedicated FPSO."},
+  {name:"Egina FPSO",type:"field",operator:"TotalEnergies",former:"TotalEnergies (retained)",lon:6.0,lat:3.5,capacity:"~200 '000 bpd",cap:200,status:"active",region:"OML 130 deepwater",note:"Deepwater grade exported directly. Around 160,000 bpd of Egina shipped in late 2025."},
+  {name:"Agbami FPSO",type:"field",operator:"Chevron (Star Deep)",former:"Chevron (retained)",lon:4.8,lat:3.35,capacity:"~140 '000 bpd",cap:140,status:"active",region:"OML 127/128 deepwater",note:"One of Nigeria's largest deepwater developments. Light, very low-sulfur Agbami crude."},
+  {name:"Akpo / Usan fields",type:"field",operator:"TotalEnergies",former:"TotalEnergies (retained)",lon:7.0,lat:3.35,capacity:"deepwater",cap:130,status:"active",region:"OML 130/138 deepwater",note:"Condensate-rich Akpo and the Usan development, both offshore and retained by the majors."},
+
+  {name:"NLNG, Bonny Island",type:"gas",operator:"Nigeria LNG (JV)",former:"JV (NNPC, Shell, TotalEnergies, Eni)",lon:7.17,lat:4.43,capacity:"~830 bcf/yr feed",cap:830,status:"active",region:"Rivers (Bonny)",note:"Eni kept its 10.4% NLNG stake while selling onshore. Anchor of Nigeria's gas export economy and the Decade of Gas push."},
+  {name:"Escravos GTL",type:"gas",operator:"Chevron / NNPC",former:"JV (retained)",lon:5.22,lat:5.58,capacity:"~33 '000 bpd",cap:33,status:"active",region:"Delta",note:"Gas-to-liquids plant producing synthetic fuels from associated gas at the Escravos complex."},
+
+  {name:"Lagos",type:"city",operator:"",former:"",lon:3.4,lat:6.5,capacity:"",cap:0,status:"active",region:"Lagos",note:"Reference point. Commercial capital and site of the Dangote refinery at Lekki."},
+  {name:"Abuja",type:"city",operator:"",former:"",lon:7.49,lat:9.06,capacity:"",cap:0,status:"active",region:"FCT",note:"Reference point. Federal capital and seat of the NUPRC and NMDPRA regulators."},
+  {name:"Port Harcourt",type:"city",operator:"",former:"",lon:7.01,lat:4.82,capacity:"",cap:0,status:"active",region:"Rivers",note:"Reference point. Hub of the eastern Niger Delta oil province."}
+];
+
+const HANDOVER = [
+  {from:"Shell (SPDC onshore)",to:"Renaissance Africa Energy",yr:"Mar 2025",meta:"~$2.4bn agreed. Shell exited onshore Niger Delta oil to focus on deepwater and gas. Renaissance took the full SPDC joint-venture position."},
+  {from:"ExxonMobil (Mobil Producing Nigeria)",to:"Seplat Energy",yr:"Dec 2024",meta:"$1.28bn. Seplat gained 11 oil blocks, 48 fields, three export terminals and five gas plants, including Qua Iboe."},
+  {from:"Eni (Agip / NAOC onshore)",to:"Oando",yr:"2024",meta:"Oando acquired the Nigerian Agip Oil Company onshore business, including the Brass terminal. Eni kept deepwater and its NLNG stake."},
+  {from:"Equinor Nigeria",to:"Project Odinmin Investments",yr:"2024",meta:"Equinor exited Nigeria, selling its local unit to a local investment vehicle, approved by the NUPRC."},
+  {from:"TotalEnergies (onshore stakes)",to:"Chappal / Telema Energies",yr:"2024-25",meta:"TotalEnergies trimmed onshore joint-venture interests to Nigerian buyers while retaining operated deepwater."}
+];
+const STAYERS = [
+  {from:"Deepwater oil",to:"Shell",meta:"Bonga and other deepwater fields retained. $1.5bn-plus class of deepwater commitments across majors."},
+  {from:"Deepwater oil",to:"TotalEnergies",meta:"Egina, Akpo, Usan. The only major to bid in the 2024 licensing round, winning a deepwater block."},
+  {from:"Deepwater oil",to:"Chevron",meta:"Agbami and the Escravos complex, including gas-to-liquids."},
+  {from:"Deepwater + gas",to:"ExxonMobil",meta:"Committed about $1.5bn to deepwater between 2025 and 2027 after the onshore exit to Seplat."},
+  {from:"Gas / LNG",to:"Eni",meta:"Retained its 10.4% stake in Nigeria LNG and deepwater exploration while selling onshore to Oando."}
+];
+const TIMELINE = [
+  {cls:"ex",when:"Feb 2022",what:"ExxonMobil agrees Seplat sale",desc:"ExxonMobil announces a $1.28bn sale of Mobil Producing Nigeria to Seplat. Regulatory approval would take almost three years."},
+  {cls:"",when:"Jan 2024",what:"Shell agrees Renaissance sale",desc:"Shell announces the sale of SPDC, its onshore Nigeria subsidiary, to the Renaissance consortium."},
+  {cls:"ex",when:"2024",what:"Eni sells to Oando",desc:"Eni divests the Nigerian Agip Oil Company onshore business to Oando, keeping deepwater and NLNG."},
+  {cls:"reg",when:"Oct 2024",what:"Regulator splits the decisions",desc:"NUPRC approves the ExxonMobil-Seplat deal but initially withholds approval of the Shell-Renaissance transaction."},
+  {cls:"ex",when:"Dec 2024",what:"Seplat deal completes",desc:"Seplat closes the Mobil Producing Nigeria acquisition, gaining blocks, fields, terminals and gas plants."},
+  {cls:"reg",when:"Dec 2024",what:"2024 licensing round awarded",desc:"NUPRC names winners across 25 blocks. Indigenous firms dominate; TotalEnergies is the only major, winning a deepwater block. A 2025 round for fallow fields is announced."},
+  {cls:"ex",when:"Mar 2025",what:"Shell-Renaissance completes",desc:"Shell completes the sale of SPDC to Renaissance, ending its onshore oil presence in the Niger Delta."},
+  {cls:"",when:"2025",what:"Output returns toward quota",desc:"Nigeria produces at or near its 1.5m bpd OPEC crude quota for several months, averaging about 1.64m bpd of crude and condensate for the year."},
+  {cls:"gov",when:"Oct-Nov 2025",what:"State refineries under review",desc:"NNPC begins a viability review of Port Harcourt, Warri and Kaduna and seeks equity partners, with the plants running well below standard."},
+  {cls:"gov",when:"2026",what:"Downstream tilts to Dangote",desc:"The Dangote refinery supplies the bulk of domestic petrol as government phases in a 15% import duty to protect local refining."}
+];
+const PROD = [ // crude only, '000 bpd
+  {m:"May",v:1.45},{m:"Jun",v:1.51},{m:"Jul",v:1.51},{m:"Aug",v:1.43},{m:"Oct",v:1.51}
+];
+const QUOTA = 1.5;
+
+/* ---------------- OVERVIEW STATS ---------------- */
+function statTiles(){
+  const el=document.getElementById('statTiles');
+  const data=[
+    {v:"1.64",u:"m b/d",l:"Crude &amp; condensate output, 2025 average",d:"up from 1.55m in 2024",c:"up"},
+    {v:"~37.5",u:"bn bbl",l:"Proven crude &amp; condensate reserves (NUPRC)",d:"among Africa's largest",c:"flat"},
+    {v:"650",u:"'000 b/d",l:"Dangote refinery capacity",d:"largest single train worldwide",c:"up"},
+    {v:"5",u:"majors",l:"IOCs that exited onshore in 2024-25",d:"assets now Nigerian-run",c:"flat"}
+  ];
+  el.innerHTML=data.map(d=>`<div class="tile"><div class="v">${d.v}<span class="u">${d.u}</span></div><div class="l">${d.l}</div><div class="d ${d.c}">${d.d}</div></div>`).join('');
+  document.getElementById('numStats').innerHTML=[
+    {v:"445",u:"'000 b/d",l:"State refinery nameplate (Port Harcourt, Warri, Kaduna)",d:"largely not running",c:"flat"},
+    {v:"~975",u:"'000 b/d",l:"Total functional refining capacity, early 2025",d:"two thirds is Dangote",c:"up"},
+    {v:"25",u:"blocks",l:"Awarded in the 2024 licensing round",d:"indigenous firms dominant",c:"flat"}
+  ].map(d=>`<div class="tile"><div class="v">${d.v}<span class="u">${d.u}</span></div><div class="l">${d.l}</div><div class="d ${d.c}">${d.d}</div></div>`).join('');
+}
+
+/* ---------------- MAP ---------------- */
+// schematic Nigeria outline (lon,lat) roughly clockwise
+const BORDER=[
+ [3.6,13.05],[4.1,13.5],[5.5,13.9],[6.9,13.1],[8.4,13.1],[9.6,12.9],[11.5,13.4],[13.1,13.6],[14.2,13.1],
+ [14.6,12.4],[14.2,11.5],[13.5,10.9],[13.3,10.2],[12.6,9.6],[12.9,8.6],[11.9,7.4],[10.6,7.1],[9.6,6.5],
+ [8.9,5.9],[8.9,5.3],[8.3,4.55],[7.6,4.4],[6.6,4.25],[5.6,5.2],[5.1,5.6],[4.4,6.2],[3.4,6.42],[2.75,6.35],
+ [2.72,7.8],[3.15,9.2],[3.6,10.2],[3.6,11.6],[3.5,12.4],[3.6,13.05]
+];
+const LON0=2.4,LON1=14.9,LAT0=4.0,LAT1=14.2,MW=900,MH=740,PADX=20,PADY=18;
+function px(lon){return PADX+(lon-LON0)/(LON1-LON0)*(MW-2*PADX);}
+function py(lat){return PADY+(LAT1-lat)/(LAT1-LAT0)*(MH-2*PADY);}
+let activeTypes=new Set(Object.keys(TYPES));
+let selected=null;
+function statusBadge(a){const s=STATUS[a.status];return `<span class="badge ${s.cls}">${s.label}</span>`;}
+function drawMap(){
+  const svg=document.getElementById('svgmap');
+  const path=BORDER.map((p,i)=>(i?'L':'M')+px(p[0]).toFixed(1)+' '+py(p[1]).toFixed(1)).join(' ')+' Z';
+  // delta highlight box (rough)
+  let parts=[`<path d="${path}" fill="var(--land)" stroke="var(--baseline)" stroke-width="1.4"/>`];
+  // niger & benue rivers (schematic)
+  parts.push(`<path d="M ${px(3.4)} ${py(11.9)} Q ${px(5.2)} ${py(10.0)} ${px(6.8)} ${py(8.0)} T ${px(6.4)} ${py(5.4)}" fill="none" stroke="var(--s1)" stroke-width="1.4" opacity="0.28"/>`);
+  parts.push(`<path d="M ${px(13.2)} ${py(10.2)} Q ${px(10.0)} ${py(8.4)} ${px(6.8)} ${py(8.0)}" fill="none" stroke="var(--s1)" stroke-width="1.4" opacity="0.28"/>`);
+  // delta label zone
+  parts.push(`<text class="mlabel" x="${px(5.7)}" y="${py(5.9)}" text-anchor="middle" opacity="0.8">NIGER DELTA</text>`);
+  parts.push(`<text class="mlabel" x="${px(9.0)}" y="${py(3.55)}" text-anchor="middle" opacity="0.7">GULF OF GUINEA &middot; DEEPWATER</text>`);
+  svg.innerHTML=parts.join('');
+  renderPoints();
+}
+function renderPoints(){
+  const svg=document.getElementById('svgmap');
+  // remove old points group
+  const old=svg.querySelector('#ptsG'); if(old) old.remove();
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g'); g.id='ptsG';
+  ASSETS.forEach((a,idx)=>{
+    if(!activeTypes.has(a.type)) return;
+    const x=px(a.lon),y=py(a.lat);
+    const t=TYPES[a.type];
+    const col=t.color;
+    let shape;
+    if(a.type==='city'){
+      shape=`<circle class="asset-pt" data-i="${idx}" cx="${x}" cy="${y}" r="3.5" fill="none" stroke="var(--text-2)" stroke-width="1.5"/>`;
+    } else if(t.shape==='square'){
+      shape=`<rect class="asset-pt ${selected===idx?'sel':''}" data-i="${idx}" x="${x-6}" y="${y-6}" width="12" height="12" rx="3" fill="${col}"/>`;
+    } else if(t.shape==='triangle'){
+      shape=`<path class="asset-pt ${selected===idx?'sel':''}" data-i="${idx}" d="M ${x} ${y-7} L ${x+7} ${y+6} L ${x-7} ${y+6} Z" fill="${col}"/>`;
+    } else {
+      shape=`<circle class="asset-pt ${selected===idx?'sel':''}" data-i="${idx}" cx="${x}" cy="${y}" r="6.5" fill="${col}"/>`;
+    }
+    let label='';
+    const big=['Dangote Refinery','Bonny Terminal','Qua Iboe Terminal','NLNG, Bonny Island','Lagos','Abuja','Port Harcourt','Kaduna Refinery','Egina FPSO','Warri Refinery'];
+    if(big.includes(a.name)){
+      const anchor=x>MW-150?'end':'start';
+      const dx=anchor==='end'?-10:10;
+      label=`<text class="mlabel" x="${x+dx}" y="${y+3}" text-anchor="${anchor}">${a.name.replace(' Terminal','').replace(' Refinery',' Ref.').replace(', Bonny Island','')}</text>`;
+    }
+    g.insertAdjacentHTML('beforeend',shape+label);
+  });
+  svg.appendChild(g);
+  g.querySelectorAll('.asset-pt').forEach(p=>p.addEventListener('click',e=>{
+    selected=+e.target.getAttribute('data-i');renderPoints();showInfo(ASSETS[selected]);
+  }));
+}
+function showInfo(a){
+  const el=document.getElementById('infocard');
+  const t=TYPES[a.type];
+  if(a.type==='city'){
+    el.innerHTML=`<h4>${a.name}</h4><span class="tag" style="background:var(--text-2)">Reference point</span><p class="note">${a.note}</p>`;
+    return;
+  }
+  el.innerHTML=`<h4>${a.name}</h4>
+    <span class="tag" style="background:${t.color}">${t.label}</span> ${statusBadge(a)}
+    <dl>
+      <dt>Operator</dt><dd>${a.operator}</dd>
+      <dt>Former owner</dt><dd>${a.former}</dd>
+      <dt>Capacity</dt><dd>${a.capacity||'n/a'}</dd>
+      <dt>Region</dt><dd>${a.region}</dd>
+    </dl>
+    <p class="note">${a.note}</p>`;
+}
+function mapLegend(){
+  const el=document.getElementById('mapLegend');
+  el.innerHTML=Object.entries(TYPES).map(([k,t])=>{
+    let dot;
+    if(t.shape==='square') dot=`<span class="dot sq" style="background:${t.color}"></span>`;
+    else if(t.shape==='triangle') dot=`<span class="dot tri" style="border-bottom-color:${t.color}"></span>`;
+    else if(t.shape==='ref') dot=`<span class="dot" style="background:transparent;border:1.5px solid var(--text-2)"></span>`;
+    else dot=`<span class="dot" style="background:${t.color}"></span>`;
+    return `<button data-type="${k}" aria-pressed="true">${dot}${t.label}</button>`;
+  }).join('');
+  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.type;
+    if(activeTypes.has(k)){activeTypes.delete(k);b.setAttribute('aria-pressed','false');}
+    else{activeTypes.add(k);b.setAttribute('aria-pressed','true');}
+    renderPoints();
+  }));
+}
+
+/* ---------------- OPERATORS ---------------- */
+function operators(){
+  document.getElementById('flowGrid').innerHTML=HANDOVER.map(h=>`
+    <div class="flow"><span class="yr">${h.yr}</span>
+      <div class="from">${h.from}</div>
+      <div class="arrow">&darr; sold to</div>
+      <div class="to">${h.to}</div>
+      <div class="meta">${h.meta}</div>
+    </div>`).join('');
+  document.getElementById('stayGrid').innerHTML=STAYERS.map(h=>`
+    <div class="flow"><div class="from">${h.from}</div>
+      <div class="to" style="color:var(--s3)">${h.to}</div>
+      <div class="meta">${h.meta}</div>
+    </div>`).join('');
+}
+
+/* ---------------- ASSET TABLE ---------------- */
+let sortK='statusRank',sortDir=1,filterType='all',q='';
+function assetRows(){
+  return ASSETS.filter(a=>a.type!=='city').map(a=>({
+    ...a,typeLabel:TYPES[a.type].label,statusRank:STATUS[a.status].rank,
+    statusLabel:STATUS[a.status].label,statusCls:STATUS[a.status].cls
+  }));
+}
+function typeChips(){
+  const el=document.getElementById('typeChips');
+  const types=[['all','All'],['terminal','Terminals'],['refinery','Refineries'],['field','Fields'],['gas','Gas / LNG']];
+  el.innerHTML=types.map(([k,l])=>`<button class="chip" data-t="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+    filterType=c.dataset.t;el.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));renderTable();
+  }));
+}
+function renderTable(){
+  let rows=assetRows();
+  if(filterType!=='all') rows=rows.filter(r=>r.type===filterType);
+  if(q) rows=rows.filter(r=>(r.name+r.operator+r.former+r.region).toLowerCase().includes(q));
+  rows.sort((a,b)=>{
+    let x=a[sortK],y=b[sortK];
+    if(sortK==='capacity'){x=a.cap;y=b.cap;}
+    if(typeof x==='string'){x=x.toLowerCase();y=y.toLowerCase();}
+    return (x<y?-1:x>y?1:0)*sortDir;
+  });
+  document.getElementById('assetBody').innerHTML=rows.map(r=>`
+    <tr>
+      <td><b>${r.name}</b></td>
+      <td>${r.typeLabel}</td>
+      <td>${r.operator}</td>
+      <td style="color:var(--text-2)">${r.former}</td>
+      <td class="num">${r.capacity||'&ndash;'}</td>
+      <td><span class="badge ${r.statusCls}">${r.statusLabel}</span></td>
+      <td style="color:var(--text-2)">${r.region}</td>
+    </tr>`).join('');
+  document.getElementById('rowCount').textContent=rows.length+' assets shown';
+}
+
+/* ---------------- CHARTS ---------------- */
+function chartProd(){
+  const svg=document.getElementById('chartProd');
+  const W=860,H=340,L=56,R=20,T=24,B=46;
+  const plotW=W-L-R,plotH=H-T-B;
+  const ymin=1.3,ymax=1.6;
+  const yv=v=>T+plotH-(v-ymin)/(ymax-ymin)*plotH;
+  const bw=plotW/PROD.length;
+  let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  // gridlines
+  for(let v=1.3;v<=1.6;v+=0.1){
+    s+=`<line x1="${L}" y1="${yv(v)}" x2="${W-R}" y2="${yv(v)}" stroke="var(--grid)" stroke-width="1"/>`;
+    s+=`<text x="${L-8}" y="${yv(v)+4}" text-anchor="end" font-size="11" fill="var(--text-2)">${v.toFixed(1)}</text>`;
+  }
+  // quota line
+  s+=`<line x1="${L}" y1="${yv(QUOTA)}" x2="${W-R}" y2="${yv(QUOTA)}" stroke="var(--s8)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s+=`<text x="${W-R}" y="${yv(QUOTA)-7}" text-anchor="end" font-size="11.5" fill="var(--s8)" font-weight="700">OPEC quota 1.50</text>`;
+  PROD.forEach((d,i)=>{
+    const x=L+i*bw+bw*0.22,w=bw*0.56;
+    const y=yv(d.v),h=T+plotH-y;
+    const col=d.v>=QUOTA?'var(--s6)':'var(--s1)';
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${col}"/>`;
+    s+=`<text x="${x+w/2}" y="${y-7}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-1)">${d.v.toFixed(2)}</text>`;
+    s+=`<text x="${x+w/2}" y="${T+plotH+20}" text-anchor="middle" font-size="12" fill="var(--text-2)">${d.m}</text>`;
+  });
+  s+=`<line x1="${L}" y1="${T+plotH}" x2="${W-R}" y2="${T+plotH}" stroke="var(--baseline)" stroke-width="1.5"/>`;
+  s+=`<text x="${L}" y="${H-8}" font-size="11" fill="var(--text-2)">Million barrels per day, crude only &middot; 2025</text>`;
+  svg.innerHTML=s;
+}
+function chartRef(){
+  const svg=document.getElementById('chartRef');
+  const data=[
+    {n:"Dangote",v:650,op:true},
+    {n:"Port Harcourt",v:210,op:false},
+    {n:"Warri",v:125,op:false},
+    {n:"Kaduna",v:110,op:false},
+    {n:"Modular (combined)",v:40,op:true}
+  ];
+  const W=860,H=360,L=150,R=70,T=14,B=30;
+  const plotW=W-L-R,plotH=H-T-B;
+  const max=700;
+  const xv=v=>L+v/max*plotW;
+  const bh=plotH/data.length;
+  let s=`<rect width="${W}" height="${H}" fill="transparent"/>`;
+  for(let v=0;v<=700;v+=100){
+    s+=`<line x1="${xv(v)}" y1="${T}" x2="${xv(v)}" y2="${T+plotH}" stroke="var(--grid)"/>`;
+    s+=`<text x="${xv(v)}" y="${T+plotH+20}" text-anchor="middle" font-size="11" fill="var(--text-2)">${v}</text>`;
+  }
+  data.forEach((d,i)=>{
+    const y=T+i*bh+bh*0.2,h=bh*0.6;
+    const col=d.op?'var(--good)':'var(--crit)';
+    s+=`<rect x="${L}" y="${y}" width="${xv(d.v)-L}" height="${h}" rx="4" fill="${col}"/>`;
+    s+=`<text x="${L-10}" y="${y+h/2+4}" text-anchor="end" font-size="12.5" fill="var(--text-1)" font-weight="600">${d.n}</text>`;
+    s+=`<text x="${xv(d.v)+8}" y="${y+h/2+4}" font-size="12" fill="var(--text-2)" font-weight="700">${d.v}k</text>`;
+  });
+  s+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${T+plotH}" stroke="var(--baseline)" stroke-width="1.5"/>`;
+  s+=`<text x="${L}" y="${H-4}" font-size="11" fill="var(--text-2)">Nameplate capacity, '000 barrels per day</text>`;
+  svg.innerHTML=s;
+}
+
+/* ---------------- TIMELINE + TABS + THEME ---------------- */
+function timeline(){
+  document.getElementById('timeline').innerHTML=TIMELINE.map(t=>`
+    <div class="tl ${t.cls}">
+      <div class="when">${t.when}</div>
+      <div class="what">${t.what}</div>
+      <div class="desc">${t.desc}</div>
+    </div>`).join('');
+}
+function setupTabs(){
+  const btns=document.querySelectorAll('nav.tabs button[data-tab]');
+  btns.forEach(b=>b.addEventListener('click',()=>{
+    btns.forEach(x=>x.setAttribute('aria-selected','false'));
+    b.setAttribute('aria-selected','true');
+    document.querySelectorAll('section.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById(b.dataset.tab).classList.add('active');
+    window.scrollTo({top:0,behavior:'instant'});
+  }));
+}
+function setupTheme(){
+  const btn=document.getElementById('themeBtn');
+  btn.addEventListener('click',()=>{
+    const cur=document.documentElement.getAttribute('data-theme');
+    const next=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    btn.textContent=next==='dark'?'Light':'Dark';
+    drawMap(); chartProd(); chartRef();
+  });
+}
+document.querySelectorAll('#assetTable th').forEach(th=>th.addEventListener('click',()=>{
+  const k=th.dataset.k;
+  if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=1;}
+  renderTable();
+}));
+document.getElementById('search').addEventListener('input',e=>{q=e.target.value.toLowerCase();renderTable();});
+
+statTiles();mapLegend();drawMap();operators();typeChips();renderTable();chartProd();chartRef();timeline();setupTabs();setupTheme();
+</script>
+</body>
+</html>
