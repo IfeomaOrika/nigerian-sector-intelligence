@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nigeria Sector Intelligence</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#f9f9f9;--surface:#ffffff;--text-1:#191919;--text-2:#666666;
+  --border:rgba(11,11,11,0.10);--accent:#0f4a96;
+  --s1:#257de0;--s7:#6a4ce2;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#0b0b0b;--surface:#191919;--text-1:#efefef;--text-2:#9c9c9c;
+  --border:rgba(255,255,255,0.10);--accent:#84b9f3;--s1:#338ced;--s7:#9887ef;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--page);color:var(--text-1);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;font-size:15px;min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--border);background:radial-gradient(900px 300px at 15% -40%, rgba(37,125,224,0.10), transparent 60%),radial-gradient(700px 260px at 90% -30%, rgba(106,76,226,0.10), transparent 60%)}
+header .wrap{padding:46px 20px 36px;position:relative}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-2);font-weight:650}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.04;margin:10px 0 10px;font-weight:760;letter-spacing:-.02em}
+.sub{color:var(--text-2);max-width:640px;font-size:17px}
+.theme-toggle{position:absolute;top:24px;right:20px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);border-radius:9px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}
+main .wrap{padding:36px 20px 60px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;transition:transform .12s ease, box-shadow .12s ease}
+a.card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,0.08)}
+.card .bar{height:5px;width:46px;border-radius:999px;margin-bottom:16px}
+.card.energy .bar{background:var(--s1)}
+.card.reg .bar{background:var(--s7)}
+.card .tag{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+.card h2{font-size:22px;margin:8px 0 8px;font-weight:720;letter-spacing:-.01em}
+.card p{margin:0 0 16px;color:var(--text-2);font-size:14.5px}
+.card .go{font-weight:700;color:var(--accent);font-size:14px}
+.card .go:after{content:" \2192"}
+.intro{color:var(--text-2);max-width:680px;margin:0 0 28px;font-size:15.5px}
+footer{color:var(--text-2);font-size:12.5px;padding:0 0 10px}
+footer .wrap{border-top:1px solid var(--border);padding-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <button class="theme-toggle" id="themeBtn">Dark</button>
+    <div class="eyebrow">Independent Research &middot; Nigeria</div>
+    <h1>Nigeria Sector Intelligence</h1>
+    <p class="sub">Public intelligence builds on Nigerian energy and financial regulation. Mapped, searchable and grounded in regulator and company sources.</p>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <p class="intro">Two independent research platforms. One maps the ownership of Nigeria's oil and gas estate after the 2024 to 2025 handover. The other turns Central Bank of Nigeria circulars into structured, searchable intelligence.</p>
+    <div class="grid">
+      <a class="card energy" href="nigeria-energy-map.html">
+        <div class="bar"></div>
+        <div class="tag">Energy &middot; Oil &amp; Gas</div>
+        <h2>Nigeria Energy Map 2026</h2>
+        <p>Who owns what, where. Operators, terminals, refineries and offshore fields on an interactive map, with a searchable asset database and written analysis.</p>
+        <span class="go">Open the map</span>
+      </a>
+      <a class="card reg" href="regulatory-intelligence-engine.html">
+        <div class="bar"></div>
+        <div class="tag">Law &times; Data</div>
+        <h2>Regulatory Intelligence Engine</h2>
+        <p>CBN circulars turned into structured records. Who a rule applies to, what changed, when it bites. With a live extractor and a searchable database.</p>
+        <span class="go">Open the engine</span>
+      </a>
+    </div>
+  </div>
+</main>
+<footer>
+  <div class="wrap">Independent research project. Not affiliated with any operator, regulator or the Central Bank of Nigeria. Compiled December 2026.</div>
+</footer>
+<script>
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  const r=document.documentElement,n=r.getAttribute('data-theme')==='dark'?'light':'dark';
+  r.setAttribute('data-theme',n);document.getElementById('themeBtn').textContent=n==='dark'?'Light':'Dark';
+});
+</script>
+</body>
+</html>
